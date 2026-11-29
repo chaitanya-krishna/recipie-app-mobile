@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   Alert,
+  RefreshControl,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "@clerk/expo";
@@ -23,6 +24,7 @@ export default function FavoritesScreen() {
   const router = useRouter();
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   const userId = user?.id;
 
@@ -55,6 +57,12 @@ export default function FavoritesScreen() {
       loadFavorites();
     }, [userId, isLoaded])  // ✅ added isLoaded as dependency
   );
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadFavorites();
+    setRefreshing(false);
+  };
 
   const handleRemoveFavorite = (recipeId, title) => {
     Alert.alert(
@@ -133,6 +141,13 @@ export default function FavoritesScreen() {
             columnWrapperStyle={favoritesStyles.row}
             contentContainerStyle={favoritesStyles.recipesGrid}
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={onRefresh}
+                tintColor={COLORS.primary}
+              />
+            }
             renderItem={({ item }) => (
               <TouchableOpacity
                 style={{
