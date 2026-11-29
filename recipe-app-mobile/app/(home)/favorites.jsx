@@ -4,6 +4,7 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useUser } from "@clerk/expo";
@@ -54,6 +55,30 @@ export default function FavoritesScreen() {
       loadFavorites();
     }, [userId, isLoaded])  // ✅ added isLoaded as dependency
   );
+
+  const handleRemoveFavorite = (recipeId, title) => {
+    Alert.alert(
+      "Remove Favorite",
+      `Remove "${title}" from favorites?`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await FavoritesAPI.removeFavorite(userId, recipeId);
+              setFavorites((prev) =>
+                prev.filter((item) => item.recipeId !== recipeId)
+              );
+            } catch (error) {
+              console.error("Error removing favorite:", error);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   if (loading) return <LoadingSpinner message="Loading your favorites..." />;
 
@@ -145,7 +170,11 @@ export default function FavoritesScreen() {
                         {item.cookTime}
                       </Text>
                     </View>
-                    <Ionicons name="heart" size={18} color={COLORS.primary} />
+                    <TouchableOpacity
+                      onPress={() => handleRemoveFavorite(item.recipeId, item.title)}
+                    >
+                      <Ionicons name="heart" size={18} color={COLORS.primary} />
+                    </TouchableOpacity>
                   </View>
                 </View>
               </TouchableOpacity>
