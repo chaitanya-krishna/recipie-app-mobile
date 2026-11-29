@@ -15,6 +15,7 @@ import { FavoritesAPI } from "../../services/favoritesAPI";
 import { favoritesStyles } from "../../assets/styles/favorites.styles";
 import { COLORS } from "../../constants/colors";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import NoFavoritesFound from "../../components/NoFavoritesFound";
 
 export default function FavoritesScreen() {
   const { user, isLoaded } = useUser();
@@ -71,56 +72,60 @@ export default function FavoritesScreen() {
 
       {/* RECIPES */}
       <View style={favoritesStyles.recipesSection}>
-        <FlatList
-          data={favorites}
-          keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
-          columnWrapperStyle={favoritesStyles.row}
-          contentContainerStyle={favoritesStyles.recipesGrid}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              style={{
-                width: "48%",
-                backgroundColor: COLORS.card,
-                borderRadius: 16,
-                overflow: "hidden",
-                marginBottom: 16,
-              }}
-              activeOpacity={0.85}
-              onPress={() => router.push(`/recipe/${item.recipeId}`)}
-            >
-              <Image
-                source={{ uri: item.image }}
-                style={{ width: "100%", height: 130 }}
-                contentFit="cover"
-                transition={300}
-              />
-              <View style={{ padding: 10 }}>
-                <Text
-                  style={{
-                    fontSize: 13,
-                    fontWeight: "700",
-                    color: COLORS.text,
-                    marginBottom: 6,
-                  }}
-                  numberOfLines={2}
-                >
-                  {item.title}
-                </Text>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                    <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
-                    <Text style={{ fontSize: 11, color: COLORS.textLight }}>
-                      {item.cookTime}
-                    </Text>
+        {favorites.length === 0 ? (
+          <NoFavoritesFound />
+        ) : (
+          <FlatList
+            data={favorites}
+            keyExtractor={(item) => item.id.toString()}
+            numColumns={2}
+            columnWrapperStyle={favoritesStyles.row}
+            contentContainerStyle={favoritesStyles.recipesGrid}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item }) => (
+              <TouchableOpacity
+                style={{
+                  width: "48%",
+                  backgroundColor: COLORS.card,
+                  borderRadius: 16,
+                  overflow: "hidden",
+                  marginBottom: 16,
+                }}
+                activeOpacity={0.85}
+                onPress={() => router.push(`/recipe/${item.recipeId}`)}
+              >
+                <Image
+                  source={{ uri: item.image }}
+                  style={{ width: "100%", height: 130 }}
+                  contentFit="cover"
+                  transition={300}
+                />
+                <View style={{ padding: 10 }}>
+                  <Text
+                    style={{
+                      fontSize: 13,
+                      fontWeight: "700",
+                      color: COLORS.text,
+                      marginBottom: 6,
+                    }}
+                    numberOfLines={2}
+                  >
+                    {item.title}
+                  </Text>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                      <Ionicons name="time-outline" size={12} color={COLORS.textLight} />
+                      <Text style={{ fontSize: 11, color: COLORS.textLight }}>
+                        {item.cookTime}
+                      </Text>
+                    </View>
+                    <Ionicons name="heart" size={18} color={COLORS.primary} />
                   </View>
-                  <Ionicons name="heart" size={18} color={COLORS.primary} />
                 </View>
-              </View>
-            </TouchableOpacity>
-          )}
-        />
+              </TouchableOpacity>
+            )}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
