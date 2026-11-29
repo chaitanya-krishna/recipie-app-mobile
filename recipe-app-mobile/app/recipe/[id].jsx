@@ -1,6 +1,8 @@
 import { View, Text, Alert, ScrollView, TouchableOpacity, Linking, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useUser } from "@clerk/expo";
+import { API_URL } from "../../constants/api";
 import { MealAPI } from "../../services/mealAPI";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import { Image } from "expo-image";
@@ -15,8 +17,26 @@ const RecipeDetailScreen = () => {
 
   const [recipe, setRecipe] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  const { user } = useUser();
+  const userId = user?.id;
 
   useEffect(() => {
+    const checkIfSaved = async () => {
+      try {
+        const response = await fetch(`${API_URL}/favorites/${userId}`);
+        const favorites = await response.json();
+        const isRecipeSaved = favorites.some(
+          (fav) => fav.recipeId === parseInt(recipeId)
+        );
+        setIsSaved(isRecipeSaved);
+      } catch (error) {
+        console.error("Error checking if recipe is saved:", error);
+      }
+    };
+
     const loadRecipeDetail = async () => {
       setLoading(true);
       try {
@@ -36,8 +56,9 @@ const RecipeDetailScreen = () => {
       }
     };
 
+    checkIfSaved();
     loadRecipeDetail();
-  }, [recipeId]);
+  }, [recipeId, userId]);
 
   // ✅ Opens YouTube app directly instead of embedding
   const handleOpenYoutube = async (url) => {
@@ -46,6 +67,41 @@ const RecipeDetailScreen = () => {
     } catch (error) {
       console.error("Error opening YouTube:", error);
       Alert.alert("Error", "Could not open YouTube. Please try again.");
+    }
+  };
+
+  const handleToggleSave = async () => {
+    setIsSaving(true);
+    try {
+      if (isSaved) {
+        const response = await fetch(`${API_URL}/favorites/${userId}/${recipeId}`, {
+          method: "DELETE",
+        });
+        if (!response.ok) throw new Error("Failed to remove recipe");
+        setIsSaved(false);
+      } else {
+        const response = await fetch(`${API_URL}/favorites`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId,
+            recipeId: parseInt(recipeId),
+            title: recipe.title,
+            image: recipe.image,
+            cookTime: recipe.cookTime,
+            servings: String(recipe.servings),
+          }),
+        });
+        if (!response.ok) throw new Error("Failed to save recipe");
+        setIsSaved(true);
+      }
+    } catch (error) {
+      console.error("Error toggling recipe save:", error);
+      Alert.alert("Error", "Something went wrong. Please try again.");
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -87,13 +143,28 @@ const RecipeDetailScreen = () => {
             style={recipeDetailStyles.gradientOverlay}
           />
 
-          {/* BACK BUTTON */}
+          {/* BACK + BOOKMARK BUTTONS */}
           <View style={recipeDetailStyles.floatingButtons}>
             <TouchableOpacity
               style={recipeDetailStyles.floatingButton}
               onPress={() => router.back()}
             >
               <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                recipeDetailStyles.floatingButton,
+                { backgroundColor: isSaving ? COLORS.gray : COLORS.primary },
+              ]}
+              onPress={handleToggleSave}
+              disabled={isSaving}
+            >
+              <Ionicons
+                name={isSaving ? "hourglass" : isSaved ? "bookmark" : "bookmark-outline"}
+                size={24}
+                color={COLORS.white}
+              />
             </TouchableOpacity>
           </View>
 
@@ -267,6 +338,27 @@ const RecipeDetailScreen = () => {
               ))}
             </View>
           </View>
+
+          {/* ADD/REMOVE FAVORITES BUTTON */}
+          <TouchableOpacity
+            style={recipeDetailStyles.primaryButton}
+            onPress={handleToggleSave}
+            disabled={isSaving}
+          >
+            <LinearGradient
+              colors={[COLORS.primary, COLORS.primary + "CC"]}
+              style={recipeDetailStyles.buttonGradient}
+            >
+              <Ionicons
+                name={isSaved ? "heart" : "heart-outline"}
+                size={20}
+                color={COLORS.white}
+              />
+              <Text style={recipeDetailStyles.buttonText}>
+                {isSaving ? "Please wait..." : isSaved ? "Remove from Favorites" : "Add to Favorites"}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
         </View>
       </ScrollView>
