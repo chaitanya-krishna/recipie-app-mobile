@@ -23,7 +23,13 @@ const SearchScreen = () => {
         .filter((meal) => meal !== null);
     }
 
-    const results = await MealAPI.searchMealsByName(query);
+    const nameResults = await MealAPI.searchMealsByName(query);
+    let results = nameResults;
+
+    if (results.length === 0) {
+      const ingredientResults = await MealAPI.filterByIngredient(query);
+      results = ingredientResults;
+    }
 
     return results
       .slice(0, 12)
