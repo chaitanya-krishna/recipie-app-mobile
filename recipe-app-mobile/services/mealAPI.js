@@ -23,6 +23,19 @@ export const MealAPI = {
     }
   },
 
+  getRandomMeals: async (count = 6) => {
+    try {
+      const promises = Array(count)
+        .fill()
+        .map(() => MealAPI.getRandomMeal());
+      const meals = await Promise.all(promises);
+      return meals.filter((meal) => meal !== null);
+    } catch (error) {
+      console.error("Error getting random meals:", error);
+      return [];
+    }
+  },
+
   getCategories: async () => {
     try {
       const response = await fetch(`${BASE_URL}/categories.php`);
