@@ -1,0 +1,106 @@
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { MealAPI } from "../../services/mealAPI";
+import LoadingSpinner from "../../components/LoadingSpinner";
+import { Image } from "expo-image";
+import { recipeDetailStyles } from "../../assets/styles/recipe-detail.styles";
+import { LinearGradient } from "expo-linear-gradient";
+import { COLORS } from "../../constants/colors";
+import { Ionicons } from "@expo/vector-icons";
+
+const RecipeDetailScreen = () => {
+  const { id: recipeId } = useLocalSearchParams();
+  const router = useRouter();
+
+  const [recipe, setRecipe] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const loadRecipeDetail = async () => {
+      setLoading(true);
+      try {
+        const mealData = await MealAPI.getMealById(recipeId);
+        if (mealData) {
+          const transformedRecipe = MealAPI.transformMealData(mealData);
+          setRecipe(transformedRecipe);
+        }
+      } catch (error) {
+        console.error("Error loading recipe detail:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadRecipeDetail();
+  }, [recipeId]);
+
+  if (loading) return <LoadingSpinner message="Loading recipe details..." />;
+
+  if (!recipe) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background }}>
+        <Ionicons name="alert-circle-outline" size={64} color={COLORS.textLight} />
+        <Text style={{ color: COLORS.text, fontSize: 20, fontWeight: 'bold', marginTop: 16 }}>
+          Recipe not found
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{ marginTop: 16, paddingHorizontal: 24, paddingVertical: 12, backgroundColor: COLORS.primary, borderRadius: 24 }}
+        >
+          <Text style={{ color: COLORS.white, fontWeight: '600' }}>Go Back</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={recipeDetailStyles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+
+        {/* HEADER IMAGE */}
+        <View style={recipeDetailStyles.headerContainer}>
+          <View style={recipeDetailStyles.imageContainer}>
+            <Image
+              source={{ uri: recipe.image }}
+              style={recipeDetailStyles.headerImage}
+              contentFit="cover"
+            />
+          </View>
+
+          <LinearGradient
+            colors={["transparent", "rgba(0,0,0,0.5)", "rgba(0,0,0,0.9)"]}
+            style={recipeDetailStyles.gradientOverlay}
+          />
+
+          {/* BACK BUTTON */}
+          <View style={recipeDetailStyles.floatingButtons}>
+            <TouchableOpacity
+              style={recipeDetailStyles.floatingButton}
+              onPress={() => router.back()}
+            >
+              <Ionicons name="arrow-back" size={24} color={COLORS.white} />
+            </TouchableOpacity>
+          </View>
+
+          {/* TITLE SECTION */}
+          <View style={recipeDetailStyles.titleSection}>
+            <View style={recipeDetailStyles.categoryBadge}>
+              <Text style={recipeDetailStyles.categoryText}>{recipe.category}</Text>
+            </View>
+            <Text style={recipeDetailStyles.recipeTitle}>{recipe.title}</Text>
+            {recipe.area && (
+              <View style={recipeDetailStyles.locationRow}>
+                <Ionicons name="location" size={16} color={COLORS.white} />
+                <Text style={recipeDetailStyles.locationText}>{recipe.area} Cuisine</Text>
+              </View>
+            )}
+          </View>
+        </View>
+
+      </ScrollView>
+    </View>
+  );
+};
+
+export default RecipeDetailScreen;
