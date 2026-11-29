@@ -35,4 +35,15 @@ export const favoritesStyles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  recipesSection: {
+    paddingHorizontal: 16,
+    marginTop: 24,
+    paddingBottom: 32,
+  },
+  recipesGrid: {
+    gap: 16,
+  },
+  row: {
+    justifyContent: "space-between",
+  },
 });
