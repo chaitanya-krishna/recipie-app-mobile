@@ -1,6 +1,17 @@
 const BASE_URL = "https://www.themealdb.com/api/json/v1/1";
 
 export const MealAPI = {
+  getMealById: async (id) => {
+    try {
+      const response = await fetch(`${BASE_URL}/lookup.php?i=${id}`);
+      const data = await response.json();
+      return data.meals ? data.meals[0] : null;
+    } catch (error) {
+      console.error("Error getting meal by id:", error);
+      return null;
+    }
+  },
+
   getRandomMeal: async () => {
     try {
       const response = await fetch(`${BASE_URL}/random.php`);
