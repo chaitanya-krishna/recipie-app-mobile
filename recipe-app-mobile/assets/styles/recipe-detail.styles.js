@@ -167,6 +167,20 @@ export const recipeDetailStyles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
   },
+  videoCard: {
+    height: 220,
+    borderRadius: 20,
+    overflow: "hidden",
+    backgroundColor: COLORS.card,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  webview: {
+    flex: 1,
+  },
   ingredientsGrid: {
     gap: 12,
   },

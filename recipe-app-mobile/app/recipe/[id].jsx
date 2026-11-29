@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { View, Text, Alert, ScrollView, TouchableOpacity, Linking, StyleSheet } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { MealAPI } from "../../services/mealAPI";
@@ -23,7 +23,11 @@ const RecipeDetailScreen = () => {
         const mealData = await MealAPI.getMealById(recipeId);
         if (mealData) {
           const transformedRecipe = MealAPI.transformMealData(mealData);
-          setRecipe(transformedRecipe);
+          const recipeWithVideo = {
+            ...transformedRecipe,
+            youtubeUrl: mealData.strYoutube || null,
+          };
+          setRecipe(recipeWithVideo);
         }
       } catch (error) {
         console.error("Error loading recipe detail:", error);
@@ -34,6 +38,16 @@ const RecipeDetailScreen = () => {
 
     loadRecipeDetail();
   }, [recipeId]);
+
+  // ✅ Opens YouTube app directly instead of embedding
+  const handleOpenYoutube = async (url) => {
+    try {
+      await Linking.openURL(url);
+    } catch (error) {
+      console.error("Error opening YouTube:", error);
+      Alert.alert("Error", "Could not open YouTube. Please try again.");
+    }
+  };
 
   if (loading) return <LoadingSpinner message="Loading recipe details..." />;
 
@@ -125,6 +139,66 @@ const RecipeDetailScreen = () => {
               <Text style={recipeDetailStyles.statLabel}>Servings</Text>
             </View>
           </View>
+
+          {/* ✅ VIDEO TUTORIAL — opens YouTube app directly */}
+          {recipe.youtubeUrl && (
+            <View style={recipeDetailStyles.sectionContainer}>
+              <View style={recipeDetailStyles.sectionTitleRow}>
+                <LinearGradient
+                  colors={["#FF0000", "#CC0000"]}
+                  style={recipeDetailStyles.sectionIcon}
+                >
+                  <Ionicons name="play" size={16} color={COLORS.white} />
+                </LinearGradient>
+                <Text style={recipeDetailStyles.sectionTitle}>Video Tutorial</Text>
+              </View>
+
+              <TouchableOpacity
+                onPress={() => handleOpenYoutube(recipe.youtubeUrl)}
+                activeOpacity={0.85}
+                style={{
+                  height: 180,
+                  borderRadius: 20,
+                  overflow: 'hidden',
+                  backgroundColor: '#000',
+                }}
+              >
+                {/* Recipe image as video thumbnail */}
+                <Image
+                  source={{ uri: recipe.image }}
+                  style={{ width: '100%', height: '100%' }}
+                  contentFit="cover"
+                />
+                {/* Dark overlay */}
+                <View style={{
+                  ...StyleSheet.absoluteFillObject,
+                  backgroundColor: 'rgba(0,0,0,0.4)',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                  {/* Play button */}
+                  <View style={{
+                    width: 64,
+                    height: 64,
+                    borderRadius: 32,
+                    backgroundColor: '#FF0000',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}>
+                    <Ionicons name="play" size={30} color="#fff" />
+                  </View>
+                  <Text style={{
+                    color: '#fff',
+                    fontSize: 14,
+                    fontWeight: '600',
+                    marginTop: 12,
+                  }}>
+                    Watch on YouTube
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+          )}
 
           {/* INGREDIENTS */}
           <View style={recipeDetailStyles.sectionContainer}>
