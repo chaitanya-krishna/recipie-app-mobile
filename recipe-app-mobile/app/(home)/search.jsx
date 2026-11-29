@@ -153,6 +153,17 @@ const SearchScreen = () => {
           columnWrapperStyle={{ justifyContent: 'space-between', gap: 16 }}
           contentContainerStyle={{ paddingHorizontal: 16, gap: 16, paddingBottom: 32 }}
           showsVerticalScrollIndicator={false}
+          ListEmptyComponent={
+            <View style={{ alignItems: 'center', paddingVertical: 64, paddingHorizontal: 32 }}>
+              <Ionicons name="search-outline" size={64} color={COLORS.textLight} />
+              <Text style={{ fontSize: 20, fontWeight: '700', color: COLORS.text, marginTop: 16, marginBottom: 8 }}>
+                No recipes found
+              </Text>
+              <Text style={{ fontSize: 14, color: COLORS.textLight, textAlign: 'center' }}>
+                Try adjusting your search or try different keywords
+              </Text>
+            </View>
+          }
         />
       )}
     </SafeAreaView>
