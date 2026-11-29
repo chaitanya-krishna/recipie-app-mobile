@@ -205,4 +205,59 @@ export const recipeDetailStyles = StyleSheet.create({
   ingredientCheck: {
     opacity: 0.5,
   },
+  instructionsContainer: {
+    gap: 16,
+  },
+  instructionCard: {
+    flexDirection: "row",
+    backgroundColor: COLORS.card,
+    borderRadius: 20,
+    padding: 20,
+    shadowColor: COLORS.shadow,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+    gap: 16,
+  },
+  stepIndicator: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  stepNumber: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  instructionContent: {
+    flex: 1,
+  },
+  instructionText: {
+    fontSize: 16,
+    color: COLORS.text,
+    lineHeight: 24,
+    marginBottom: 12,
+  },
+  instructionFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  stepLabel: {
+    fontSize: 12,
+    color: COLORS.textLight,
+    fontWeight: "500",
+  },
+  completeButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.primary + "20",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
 });
