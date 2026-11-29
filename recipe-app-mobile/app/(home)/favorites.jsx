@@ -70,6 +70,32 @@ export default function FavoritesScreen() {
         </View>
       </View>
 
+      {/* STATS CARD */}
+      {favorites.length > 0 && (
+        <View style={favoritesStyles.statsContainer}>
+          <View style={favoritesStyles.statCard}>
+            <View style={[favoritesStyles.statIcon, { backgroundColor: COLORS.primary + "20" }]}>
+              <Ionicons name="heart" size={20} color={COLORS.primary} />
+            </View>
+            <Text style={favoritesStyles.statValue}>{favorites.length}</Text>
+            <Text style={{ fontSize: 12, color: COLORS.textLight, marginTop: 2 }}>
+              Saved Recipes
+            </Text>
+          </View>
+          <View style={favoritesStyles.statCard}>
+            <View style={[favoritesStyles.statIcon, { backgroundColor: COLORS.primary + "20" }]}>
+              <Ionicons name="time-outline" size={20} color={COLORS.primary} />
+            </View>
+            <Text style={favoritesStyles.statValue}>
+              {favorites[0]?.cookTime || "—"}
+            </Text>
+            <Text style={{ fontSize: 12, color: COLORS.textLight, marginTop: 2 }}>
+              Latest Added
+            </Text>
+          </View>
+        </View>
+      )}
+
       {/* RECIPES */}
       <View style={favoritesStyles.recipesSection}>
         {favorites.length === 0 ? (
